@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad: Mapeo de Stakeholders</title>
+    
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Biblioteca html2pdf.js para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" xintegrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <style>
+        /* Estilos adicionales para mejorar la apariencia */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .stakeholder-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: background-color 0.2s;
+        }
+        .stakeholder-item:hover {
+            background-color: #f9fafb;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 4px;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .delete-btn:hover {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        /* Evitar que los botones se impriman en el PDF */
+        @media print {
+            body {
+                background-color: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #export-button-container {
+                display: none !important;
+            }
+            #content-to-export {
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-10">
+
+    <div id="content-to-export" class="max-w-6xl mx-auto p-6 sm:p-8 bg-white shadow-xl rounded-2xl border border-gray-200">
+
+        <!-- SECCIÓN 1: TÍTULO E INFORMACIÓN DEL EQUIPO -->
+        <header class="border-b pb-6 mb-6">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 text-center mb-4">Actividad: Mapeo de Stakeholders</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="team-members" class="block text-sm font-medium text-gray-700 mb-1">Integrantes del Equipo:</label>
+                    <input type="text" id="team-members" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Ej: Ana, Juan, María...">
+                </div>
+                <div>
+                    <label for="project-select" class="block text-sm font-medium text-gray-700 mb-1">Proyecto Asignado:</label>
+                    <select id="project-select" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="" disabled selected>-- Elige un proyecto --</option>
+                        <option value="Polvos de Gigantes">Polvos de Gigantes</option>
+                        <option value="Ecomar">Ecomar</option>
+                        <option value="Silent Safari">Silent Safari</option>
+                        <option value="Jardín Molecular">Jardín Molecular</option>
+                        <option value="RespetoBand">RespetoBand</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECCIÓN 2: INSTRUCCIONES -->
+        <div class="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <h3 class="text-xl font-semibold text-gray-700 mb-2">Instrucciones de la Actividad</h3>
+            <ol class="list-decimal list-inside space-y-1 text-gray-600">
+                <li>Completen los nombres de los integrantes del equipo y seleccionen su proyecto.</li>
+                <li>Realicen una lluvia de ideas para identificar a todos los posibles stakeholders.</li>
+                <li>Clasifiquen a cada stakeholder en el cuadrante correspondiente (Poder vs. Interés) usando los botones de "Añadir".</li>
+                <li>Redacten un análisis claro y conciso en la sección "Análisis y Estrategia".</li>
+                <li>Al finalizar, exporten el resultado a PDF para su entrega.</li>
+            </ol>
+        </div>
+        
+        <!-- Subtítulo para mostrar el proyecto seleccionado -->
+        <h2 id="project-name-display" class="text-2xl font-semibold text-indigo-600 text-center mb-8 h-8 transition-all"></h2>
+
+        <!-- SECCIÓN 3: MAPA DE STAKEHOLDERS (2x2 Grid) -->
+        <main>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+                <!-- Ejes del mapa -->
+                <div class="absolute top-1/2 -left-8 -translate-y-1/2 text-center text-sm font-semibold text-gray-600" style="transform: rotate(-90deg);">Poder</div>
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full text-center text-sm font-semibold text-gray-600 pt-4">Interés</div>
+                <div class="absolute top-1/4 left-0 -translate-y-1/2 -translate-x-full text-xs text-gray-500 pr-2">Alto</div>
+                <div class="absolute top-3/4 left-0 -translate-y-1/2 -translate-x-full text-xs text-gray-500 pr-2">Bajo</div>
+                <div class="absolute bottom-0 left-1/4 -translate-x-1/2 translate-y-full text-xs text-gray-500 pt-2">Bajo</div>
+                <div class="absolute bottom-0 left-3/4 -translate-x-1/2 translate-y-full text-xs text-gray-500 pt-2">Alto</div>
+
+                <!-- Cuadrantes -->
+                <div class="bg-blue-50 border-2 border-dashed border-blue-200 rounded-lg p-4 flex flex-col"><h2 class="text-lg font-bold text-blue-800">Mantener Satisfecho</h2><p class="text-xs text-blue-600 mb-3">(Alto Poder, Bajo Interés)</p><ul id="list-satisfied" class="min-h-[150px] flex-grow"></ul><button onclick="addStakeholder('satisfied')" class="no-print mt-2 w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-md transition-colors">Añadir</button></div>
+                <div class="bg-green-50 border-2 border-dashed border-green-200 rounded-lg p-4 flex flex-col"><h2 class="text-lg font-bold text-green-800">Gestionar Atentamente</h2><p class="text-xs text-green-600 mb-3">(Alto Poder, Alto Interés)</p><ul id="list-manage" class="min-h-[150px] flex-grow"></ul><button onclick="addStakeholder('manage')" class="no-print mt-2 w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-md transition-colors">Añadir</button></div>
+                <div class="bg-yellow-50 border-2 border-dashed border-yellow-200 rounded-lg p-4 flex flex-col"><h2 class="text-lg font-bold text-yellow-800">Monitorear</h2><p class="text-xs text-yellow-600 mb-3">(Bajo Poder, Bajo Interés)</p><ul id="list-monitor" class="min-h-[150px] flex-grow"></ul><button onclick="addStakeholder('monitor')" class="no-print mt-2 w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-md transition-colors">Añadir</button></div>
+                <div class="bg-purple-50 border-2 border-dashed border-purple-200 rounded-lg p-4 flex flex-col"><h2 class="text-lg font-bold text-purple-800">Mantener Informado</h2><p class="text-xs text-purple-600 mb-3">(Bajo Poder, Alto Interés)</p><ul id="list-inform" class="min-h-[150px] flex-grow"></ul><button onclick="addStakeholder('inform')" class="no-print mt-2 w-full bg-purple-500 hover:bg-purple-600 text-white font-semibold py-2 px-4 rounded-md transition-colors">Añadir</button></div>
+            </div>
+        </main>
+        
+        <!-- SECCIÓN 4: ANÁLISIS Y ESTRATEGIA -->
+        <footer class="mt-8 pt-6 border-t">
+             <h2 class="text-2xl font-bold text-gray-800 mb-2">Análisis y Estrategia</h2>
+             <p class="text-sm text-gray-600 mb-4">Con base en el mapa, identifiquen a los 3 stakeholders más críticos para el éxito de su proyecto. Describan por qué son clave y propongan una estrategia específica para gestionar la relación con cada uno de ellos.</p>
+             <textarea id="summary" class="w-full p-3 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" rows="6" placeholder="Escriban aquí su análisis..."></textarea>
+        </footer>
+
+    </div>
+
+    <!-- SECCIÓN 5: BOTÓN DE EXPORTACIÓN -->
+    <div id="export-button-container" class="max-w-6xl mx-auto mt-6 text-center">
+        <button onclick="exportToPDF()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform transform hover:scale-105 no-print">
+            Exportar Entrega a PDF
+        </button>
+    </div>
+
+    <script>
+        // --- ELEMENTOS DEL DOM ---
+        const projectSelect = document.getElementById('project-select');
+        const projectNameDisplay = document.getElementById('project-name-display');
+
+        // --- EVENT LISTENERS ---
+        // Actualiza el subtítulo cuando se cambia el proyecto
+        projectSelect.addEventListener('change', function() {
+            projectNameDisplay.textContent = `Proyecto: "${this.value}"`;
+        });
+
+        /**
+         * Función para añadir un stakeholder a un cuadrante específico.
+         * Pide al usuario el nombre del stakeholder y lo añade a la lista correspondiente.
+         * @param {string} quadrant - El identificador del cuadrante ('manage', 'satisfied', 'inform', 'monitor').
+         */
+        function addStakeholder(quadrant) {
+            const stakeholderName = prompt("Introduce el nombre del stakeholder:");
+            if (stakeholderName && stakeholderName.trim() !== "") {
+                const list = document.getElementById(`list-${quadrant}`);
+                
+                const li = document.createElement('li');
+                li.className = 'stakeholder-item';
+                li.textContent = stakeholderName.trim();
+                
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'delete-btn no-print';
+                deleteButton.innerHTML = 'X';
+                deleteButton.onclick = function() {
+                    li.remove();
+                };
+                
+                li.appendChild(deleteButton);
+                list.appendChild(li);
+            }
+        }
+
+        /**
+         * Función para exportar el contenido del mapa y el resumen a un archivo PDF.
+         * Utiliza la biblioteca html2pdf.js.
+         */
+        function exportToPDF() {
+            const element = document.getElementById('content-to-export');
+            const projectName = projectSelect.value || 'Proyecto';
+            
+            // Opciones para la generación del PDF
+            const opt = {
+                margin:       [0.5, 0.5, 0.5, 0.5], // [top, left, bottom, right] in inches
+                filename:     `Entrega_Stakeholders_${projectName.replace(/\s+/g, '_')}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+
+            // Muestra una alerta para que el usuario sepa que la descarga está comenzando
+            alert('Generando PDF... La descarga comenzará en unos segundos.');
+
+            // Genera el PDF a partir del elemento HTML
+            html2pdf().from(element).set(opt).save();
+        }
+    </script>
+
+</body>
+</html>
